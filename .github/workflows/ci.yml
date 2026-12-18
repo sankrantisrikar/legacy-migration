@@ -1,0 +1,29 @@
+# Not executed here: written for GitHub Actions, unverified until the first push.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Unit and safety-net tests
+        run: python -m pytest -q
+      - name: Golden-master replay (fails on any mismatch)
+        run: python -m lma replay --report reports/mismatches.jsonl
+      - name: Keep the mismatch report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mismatch-report
+          path: reports/mismatches.jsonl
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: docker build -t legacy-order-migration .
