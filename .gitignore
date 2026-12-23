@@ -5,3 +5,6 @@ state/*
 !state/.gitkeep
 reports/
 .venv/
+.ruff_cache/
+.hypothesis/
+.DS_Store

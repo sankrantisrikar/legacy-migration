@@ -1,0 +1,2 @@
+# Only for the optional, untested LLM extractor.
+anthropic==2.25.0
