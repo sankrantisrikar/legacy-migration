@@ -89,6 +89,7 @@ async function replayAll() {
     if (line.outcomes) {
       outcomes.push(...line.outcomes);
       drawStrip();
+      renderTally();
     } else {
       result = line.result;
       state = result.state;

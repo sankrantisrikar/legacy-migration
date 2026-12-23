@@ -48,3 +48,26 @@ The second cause is about the process. The first recording had no order where th
 ## Related: the deliberate wrong-change tests
 
 `tests/test_golden_master.py` applies four "proper fixes" to the final code and asserts the harness fails. Measured on the current golden master: inclusive tiers alter 52 transactions, stacking promos 167, free shipping on subtotal 8, dropping the extra kg 478.
+
+# Postmortem 2: the replay was clean and the router was not safe
+
+## Summary
+
+The replay sends one order at a time. The API runs requests in threads. The legacy code keeps the current order in module globals, so two requests at once could mix: one order could get the lines of another, or its free shipping. Every test passed, because no test sent two requests at the same time.
+
+ADR 001 had already named this risk ("the global state stays, so the service is not safe to run with concurrent requests"), and nobody turned the sentence into a test.
+
+## Evidence
+
+With 8 threads and a one microsecond thread switch interval, 3,948 of 11,940 legacy pricing calls returned a wrong answer. That setting makes the race frequent on purpose. It is not a rate to expect in production.
+
+## What changed
+
+- One lock around every call into the legacy code.
+- `test_two_orders_never_mix_inside_the_legacy_globals` pauses one order at the dangerous point, so it does not depend on luck. It fails when the lock is removed.
+- The same review found the switch file, rollback and shadow defects listed in ADR 002.
+
+## Lessons
+
+- A golden master proves the calculation. It says nothing about the service around it.
+- A risk written in a design document needs a test or an owner.

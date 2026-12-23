@@ -42,7 +42,7 @@ Option B. The main fear in discovery is silent behavior change, and B is the onl
 ## Evidence from this build
 
 - The harness caught 37 mismatches out of 597 in the first pricing rewrite, which looked correct on reading. See `docs/postmortem.md`.
-- Four deliberate "proper fixes" were each caught, altering between 8 and 478 of 597 transactions.
+- Four deliberate "proper fixes" were each caught, altering between 8 and 478 of 597 transactions. ADR 002 extends this to one wrong version of every rule.
 
 ## What to revisit
 
@@ -91,6 +91,7 @@ A probe of the original code, before any change, found these. Each one now has a
 | Rollback read the switch file first, so a damaged file blocked it. | `JSONDecodeError` |
 | Shadow mode ran the new code inside the request. | New code that slept 0.5 s delayed the caller by 0.5 s |
 | A failure to write the shadow log reached the caller. | `FileNotFoundError` |
+| An order line without a weight was billed as 0 kg by the new code. Legacy shipping stops with an error. | Found by reading `models.py`. Weight is now required. |
 | A null region, shipping method or customer tier worked in legacy and was refused by the new code. | `ValidationError` |
 
 The thread switch interval was set to one microsecond to make the race frequent. The rate says nothing about real traffic. The race itself is real at any setting.
@@ -124,3 +125,12 @@ Real traffic, a real cutover, tax, inventory and status, login or roles, and any
 ## Milestones
 
 1. Pinned dependencies and this design. 2. Lock, switch store, shadow worker, validation. 3. Generated orders and mutation check. 4. Control panel. 5. Recording, replay page and documents.
+
+## Differences that remain on purpose
+
+| Input | Legacy | New code |
+| --- | --- | --- |
+| Fractional quantity, for example 2.5 | Priced | Refused as invalid |
+| Line without a weight | Priced, but shipping fails | Refused before pricing |
+
+Both are fixed in `tests/test_input_contract.py`. No recorded order has either. The old and the new code were also not compared on infinite or not-a-number values.

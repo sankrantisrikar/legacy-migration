@@ -12,8 +12,8 @@ Commands run from the project root. Module names: pricing, shipping, tax, invent
 6. Write `lma/modern/tax.py` as a pure typed function. Cite the rule id next to each quirk. Do not read or write globals.
 7. Register it in `lma/adapters.py` (`MODERN["tax"] = modern_tax`).
 8. Run `python -m lma replay`. Fix the new code until mismatches are 0. If a mismatch shows a rule the spec does not have, add the rule and get the spec approved again. Editing the spec voids the old approval.
-9. Add at least one wrong change for the module to `lma/whatif.py` and check the harness catches it.
-10. Run `python -m lma migrate tax --mode shadow`. Watch the shadow log for the agreed period.
+9. Add one wrong version of each rule to `lma/whatif.py`. A test fails while any rule in a spec has none. Then run `python -m lma.evidence mutation` and read every survivor.
+10. Run `python -m lma migrate tax --mode shadow`. Watch `GET /shadow` and `state/shadow.jsonl` for the agreed period. Check `dropped` too: a dropped comparison proves nothing.
 11. Run `python -m lma migrate tax --mode modern`.
 12. Check `python -m lma status`.
 
@@ -43,7 +43,11 @@ python -m lma rollback pricing
 python -m lma status
 ```
 
-Rollback needs no approval and no replay. It takes effect on the next request, because the router reads the switch file each time. Then open an incident note with the order ids involved and add those orders to the generator as fixed cases.
+Rollback needs no approval and no replay. It takes effect on the next request, because the router reads the switch file each time. A request already running keeps the code it started with.
+
+It also works when the switch file is damaged, when another process is stuck holding the writer lock (after 2 seconds), and while a `migrate` is still checking. It cannot work if the state folder is not writable, for example on a full disk. In that case delete `state/routing.json`: without it every module uses legacy.
+
+If the new code raises an error after cutover, the caller gets an error. There is no automatic fallback. Roll back. Then open an incident note with the order ids involved and add those orders to the generator as fixed cases.
 
 ## Shadow mode logs differences in production
 
@@ -56,4 +60,8 @@ Shadow mode returns the legacy result, so customers are not affected. Treat each
 5. Fix the new code, or add the missing rule to the spec and get it approved again.
 6. Restart the shadow period from zero after the fix.
 
-Not yet run: this procedure has only been exercised with an injected difference in `tests/test_router_and_api.py`. There is no production system behind this project.
+This procedure has only been exercised with injected faults in `tests/test_shadow.py`. There is no production system behind this project.
+
+## Exit codes of `migrate`
+
+0: the switch changed. 1: the replay found a difference. 2: refused for another reason, such as a missing approval or a rollback that happened during the checks.

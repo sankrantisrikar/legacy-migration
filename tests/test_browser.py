@@ -104,6 +104,12 @@ def test_exploring_by_hand(browser, live):
     page.close()
 
 
+def test_the_replay_page_is_the_same_page_as_the_live_one(replay):
+    for name in ("app.js", "style.css", "tokens.css"):
+        assert (ROOT / "docs" / "demo" / name).read_text() == (ROOT / "lma" / "static" / name).read_text(), (
+            f"{name} changed after the recording: run make record")
+
+
 def test_controls_that_do_nothing_in_the_replay_are_disabled(browser, replay):
     page = open_page(browser, replay, SIZES[0])
     for control in ("#run", "#change", "#cutover", "#reviewer", "#approve button", "#order-number"):
