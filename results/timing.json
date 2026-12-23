@@ -1,16 +1,16 @@
 {
  "environment": {
-  "date": "2026-12-23T18:38:06+00:00",
-  "commit": "2a3d8e6",
-  "uncommitted_code": true,
+  "date": "2026-12-23T18:45:11+00:00",
+  "commit": "30dbd60",
+  "uncommitted_code": false,
   "chip": "Apple M4",
   "cores": 10,
   "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
   "python": "3.13.5",
   "load_average": [
-   3.41,
-   3.15,
-   3.4
+   2.9,
+   2.77,
+   3.08
   ]
  },
  "router": [
@@ -19,14 +19,14 @@
    "requests_per_run": 597,
    "runs": 5,
    "p50_us": {
-    "median": 38.0,
-    "min": 37.1,
-    "max": 39.2
+    "median": 38.3,
+    "min": 37.9,
+    "max": 57.5
    },
    "p99_us": {
-    "median": 52.0,
-    "min": 50.5,
-    "max": 55.0
+    "median": 151.5,
+    "min": 90.7,
+    "max": 256.9
    }
   },
   {
@@ -34,14 +34,14 @@
    "requests_per_run": 597,
    "runs": 5,
    "p50_us": {
-    "median": 82.2,
-    "min": 79.9,
-    "max": 92.2
+    "median": 82.7,
+    "min": 75.1,
+    "max": 84.2
    },
    "p99_us": {
-    "median": 125.5,
-    "min": 121.5,
-    "max": 135.3
+    "median": 166.0,
+    "min": 112.3,
+    "max": 371.8
    }
   },
   {
@@ -49,14 +49,14 @@
    "requests_per_run": 597,
    "runs": 5,
    "p50_us": {
-    "median": 32.3,
-    "min": 31.4,
-    "max": 32.7
+    "median": 31.7,
+    "min": 31.2,
+    "max": 31.9
    },
    "p99_us": {
-    "median": 38.7,
-    "min": 38.2,
-    "max": 43.3
+    "median": 43.6,
+    "min": 41.3,
+    "max": 46.1
    }
   },
   {
@@ -64,14 +64,14 @@
    "requests_per_run": 597,
    "runs": 5,
    "p50_us": {
-    "median": 48.1,
-    "min": 47.6,
-    "max": 48.9
+    "median": 46.2,
+    "min": 46.0,
+    "max": 46.9
    },
    "p99_us": {
-    "median": 104.3,
-    "min": 85.3,
-    "max": 113.1
+    "median": 83.3,
+    "min": 69.0,
+    "max": 94.8
    }
   },
   {
@@ -79,14 +79,14 @@
    "requests_per_run": 597,
    "runs": 5,
    "p50_us": {
-    "median": 5662.0,
-    "min": 5517.2,
-    "max": 6018.6
+    "median": 6415.7,
+    "min": 6346.3,
+    "max": 6434.1
    },
    "p99_us": {
-    "median": 6494.5,
-    "min": 6432.3,
-    "max": 6519.2
+    "median": 6771.5,
+    "min": 6692.7,
+    "max": 11180.0
    }
   }
  ],
@@ -94,15 +94,15 @@
   "drills": 20,
   "threads": 4,
   "requests": 24000,
-  "served_by_modern": 12316,
-  "served_by_legacy": 11684,
+  "served_by_modern": 12312,
+  "served_by_legacy": 11688,
   "wrong_or_failed": 0,
-  "in_flight_during_rollback": 420,
-  "started_after_rollback": 11631,
+  "in_flight_during_rollback": 421,
+  "started_after_rollback": 11633,
   "started_after_rollback_served_by_modern": 0,
   "rollback_ms": {
-   "median": 1.045,
-   "max": 1.44
+   "median": 1.005,
+   "max": 1.28
   }
  }
 }
