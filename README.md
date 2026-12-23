@@ -40,6 +40,9 @@ flowchart LR
 
 - **Record.** The old code answers 600 orders. Those answers are the definition of correct, odd rules included.
 - **Compare.** Every order runs through the new code. The panel shows the first different line of an order and the rule behind it.
+
+![One order in the panel: old and new output line by line, the first difference marked and explained by rule PRC-1, and the cutover locked](docs/media/panel.png)
+
 - **Approve.** A person records that they reviewed the written rules in [specs/](specs). Editing a spec cancels its approval.
 - **Switch.** The server replays the orders itself before each cutover. Each module can run as `legacy`, `shadow` (old code answers, new code is compared in the background) or `modern`.
 - **Roll back.** One command, with no approval and no replay.
