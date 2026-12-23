@@ -45,12 +45,18 @@ def replay():
     server.shutdown()
 
 
+def wait_until_ready(page):
+    """The page ignores clicks while it is working, and its button says so."""
+    expect(page.locator("#guide-next")).to_have_attribute("aria-busy", "false")
+
+
 def open_page(browser, link, size):
     page = browser.new_page(viewport={"width": size[0], "height": size[1]})
     page.problems = []
     page.on("pageerror", lambda error: page.problems.append(str(error)))
     page.goto(link)
     expect(page.locator("#guide-count")).to_contain_text("Step 1 of 8")
+    wait_until_ready(page)
     return page
 
 
@@ -66,6 +72,7 @@ def test_guided_demo_from_start_to_finish(browser, request, mode, size):
     seen = {}
     for step in range(1, 9):
         expect(page.locator("#guide-count")).to_contain_text(f"Step {step} of 8")
+        wait_until_ready(page)
         expect(advance).to_be_in_viewport(ratio=1)
         if mode == "replay":
             expect(page.locator("#replay-notice")).to_be_in_viewport()
