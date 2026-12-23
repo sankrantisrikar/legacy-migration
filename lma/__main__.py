@@ -82,6 +82,29 @@ def cmd_rollback(a) -> int:
     return 0
 
 
+def cmd_console(a) -> int:
+    """Uses a temporary state folder, so the panel never touches real approvals or switches."""
+    import os
+    import socket
+    import tempfile
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    with tempfile.TemporaryDirectory(prefix="lma-console-") as folder:
+        os.environ["LMA_STATE_DIR"] = folder
+        from lma.console import app  # builds its session from the folder set above
+
+        listener = socket.create_server(("127.0.0.1", a.port))
+        link = f"http://127.0.0.1:{listener.getsockname()[1]}/"
+        print(f"Control panel: {link}  (Ctrl+C to stop)", flush=True)
+        if not a.no_browser:
+            threading.Timer(0.8, webbrowser.open, [link]).start()
+        uvicorn.Server(uvicorn.Config(app, log_level="warning")).run(sockets=[listener])
+    return 0
+
+
 def cmd_where(a) -> int:
     for hit in search.search(a.query):
         print(f"{hit['score']:6}  {hit['where']}  |  {hit['preview']}")
@@ -117,6 +140,10 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("rollback", help="send a module back to legacy code")
     s.add_argument("module", choices=MODULE_MAP)
     s.set_defaults(fn=cmd_rollback)
+    s = sub.add_parser("console", help="open the migration control panel")
+    s.add_argument("--port", type=int, default=0, help="default: any free port")
+    s.add_argument("--no-browser", action="store_true")
+    s.set_defaults(fn=cmd_console)
     s = sub.add_parser("where", help="search the legacy source and specs")
     s.add_argument("query")
     s.set_defaults(fn=cmd_where)

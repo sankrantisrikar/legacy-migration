@@ -1,9 +1,15 @@
-"""Spec approval state in SQLite. Change it only through the CLI (python -m lma)."""
+"""Spec approval state in SQLite: who approved which version of a spec, and when.
+
+This is a record, not access control. There is no login, and anyone who can run the CLI or write
+to the database file can add an approval under any name.
+"""
 from __future__ import annotations
 
 import hashlib
 import os
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,11 +28,16 @@ def state_dir() -> Path:
     return path
 
 
-def _db() -> sqlite3.Connection:
+@contextmanager
+def _db() -> Iterator[sqlite3.Connection]:
     con = sqlite3.connect(state_dir() / "approvals.db")
     con.execute("CREATE TABLE IF NOT EXISTS spec_log (id INTEGER PRIMARY KEY, module TEXT, "
                 "status TEXT, reviewer TEXT, spec_sha256 TEXT, note TEXT, changed_at TEXT)")
-    return con
+    try:
+        with con:   # commits, or rolls back on an error
+            yield con
+    finally:
+        con.close()
 
 
 def spec_path(module: str) -> Path:
@@ -51,6 +62,12 @@ def set_status(module: str, status: str, reviewer: str, note: str = "") -> None:
                     " VALUES (?, ?, ?, ?, ?, ?)",
                     (module, status, reviewer.strip(), digest, note,
                      datetime.now(UTC).isoformat(timespec="seconds")))
+
+
+def clear() -> None:
+    """Forget every decision. Only the control panel uses this, on its own temporary store."""
+    with _db() as con:
+        con.execute("DELETE FROM spec_log")
 
 
 def get_status(module: str) -> dict:
