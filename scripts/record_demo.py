@@ -1,4 +1,4 @@
-"""Record the guided demo from a real local run. Takes about 80 seconds, on purpose.
+"""Record the guided demo from a real local run. Takes about 85 seconds, on purpose.
 
   python -m scripts.record_demo
 
@@ -25,7 +25,7 @@ from scripts.live_console import ROOT, running_console
 
 MEDIA, REPLAY, STATIC = ROOT / "docs" / "media", ROOT / "docs" / "demo", ROOT / "lma" / "static"
 SIZE = {"width": 1366, "height": 768}
-READ_SECONDS = [7, 7, 9, 8, 8, 14, 9, 8, 9]   # time to read each step; the last one is the end screen
+READ_SECONDS = [6, 6, 8, 7, 6, 13, 8, 7, 7]   # time to read each step; the last one is the end screen
 
 
 def git(*args: str) -> str:
@@ -60,7 +60,7 @@ def encode(video: Path) -> None:
     ffmpeg = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(video)]
     subprocess.run([*ffmpeg, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24", "-movflags", "+faststart",
                     str(MEDIA / "demo.mp4")], check=True)
-    subprocess.run([*ffmpeg, "-vf", "fps=2,scale=960:-1:flags=lanczos,split[a][b];"
+    subprocess.run([*ffmpeg, "-vf", "fps=1,scale=900:-1:flags=lanczos,split[a][b];"
                     "[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
                     str(MEDIA / "demo.gif")], check=True)
 
