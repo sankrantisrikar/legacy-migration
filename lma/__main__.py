@@ -6,10 +6,11 @@ import json
 import sys
 from pathlib import Path
 
-from lma import adapters, approvals, generator, harness, recorder, router, search, whatif
+from lma import adapters, approvals, gate, generator, harness, recorder, search, switches, whatif
 from lma.extract.base import MODULE_MAP, write_draft
 from lma.extract.llm_extractor import LLMExtractor
 from lma.extract.static_extractor import StaticExtractor
+from lma.modern import service
 
 
 def cmd_record(a) -> int:
@@ -26,11 +27,11 @@ def cmd_extract(a) -> int:
 
 
 def cmd_status(a) -> int:
-    switches = router.load_switches()
+    routes = switches.load_switches()
     for module in MODULE_MAP:
         info = approvals.get_status(module)
         print(f"{module:10} spec={info['status']:9} reviewer={info['reviewer'] or '-':16} "
-              f"route={switches.get(module, 'legacy')}")
+              f"route={routes.get(module, 'legacy')}")
     return 0
 
 
@@ -41,46 +42,42 @@ def cmd_set(a) -> int:
     return 0
 
 
-def run_replay(impls, report_path: Path | None = None) -> harness.Report:
-    report = harness.replay(recorder.load(), impls)
+def print_report(report: harness.Report) -> None:
     print(report.summary())
     for m in report.mismatches[:5]:
         print(json.dumps({k: m[k] for k in ("id", "module", "fields", "legacy", "modern", "input")}))
     if len(report.mismatches) > 5:
         print(f"... {len(report.mismatches) - 5} more mismatches")
-    if report_path:
-        harness.write_mismatches(report, report_path)
-        print(f"full mismatch report: {report_path}")
-    return report
 
 
 def cmd_replay(a) -> int:
-    impls = whatif.impls_with(a.wrong_change) if a.wrong_change else adapters.MODERN
-    report = run_replay(impls, Path(a.report) if a.report else None)
+    impls, validate = adapters.MODERN, service.validate
+    if a.wrong_change:
+        code = whatif.build_wrong(a.wrong_change)
+        impls, validate = code.impls, code.validate
+    report = harness.replay(recorder.load(), impls, validate)
+    print_report(report)
+    if a.report:
+        harness.write_mismatches(report, Path(a.report))
+        print(f"full mismatch report: {a.report}")
     print("RESULT: PASS" if report.ok else "RESULT: FAIL")
     return 0 if report.ok else 1
 
 
 def cmd_migrate(a) -> int:
-    try:
-        info = approvals.require_approved(a.module)
-    except approvals.NotApproved as exc:
-        print(f"REFUSED: {exc}")
-        return 2
-    if a.module not in adapters.MODERN:
-        print(f"REFUSED: no modern implementation registered for '{a.module}'")
-        return 2
-    report = run_replay({a.module: adapters.MODERN[a.module]})
-    if not report.ok:
-        print("REFUSED: golden master mismatches. The switch was not changed.")
-        return 1
-    router.set_switch(a.module, a.mode)
-    print(f"{a.module}: spec approved by {info['reviewer']}, route set to '{a.mode}'")
+    decision = gate.cut_over(a.module, a.mode)
+    if decision.report:
+        print_report(decision.report)
+    if not decision.changed:
+        print(f"REFUSED: {'; '.join(decision.reasons)}. The switch was not changed.")
+        print(f"To record an approval: python -m lma approve {a.module} --by <your name>")
+        return 1 if decision.report and not decision.report.ok else 2
+    print(f"{a.module}: spec approved by {decision.reviewer}, route set to '{a.mode}'")
     return 0
 
 
 def cmd_rollback(a) -> int:
-    router.set_switch(a.module, "legacy")   # never gated: rollback must always work
+    switches.rollback(a.module)   # never gated: rollback must always work
     print(f"{a.module}: route set to 'legacy'")
     return 0
 
@@ -110,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--note", default="")
         s.set_defaults(fn=cmd_set)
     s = sub.add_parser("replay", help="golden-master replay, exit 1 on any mismatch")
-    s.add_argument("--wrong-change", choices=whatif.WRONG_CHANGES)
+    s.add_argument("--wrong-change", choices=whatif.WRONG_RULES)
     s.add_argument("--report", help="write every mismatch to this JSONL file")
     s.set_defaults(fn=cmd_replay)
     s = sub.add_parser("migrate", help="switch a module to new code (needs approved spec)")

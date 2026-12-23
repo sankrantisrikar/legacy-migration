@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from lma.extract.base import ROOT, SPEC_DIR
@@ -50,7 +50,7 @@ def set_status(module: str, status: str, reviewer: str, note: str = "") -> None:
         con.execute("INSERT INTO spec_log (module, status, reviewer, spec_sha256, note, changed_at)"
                     " VALUES (?, ?, ?, ?, ?, ?)",
                     (module, status, reviewer.strip(), digest, note,
-                     datetime.now(timezone.utc).isoformat(timespec="seconds")))
+                     datetime.now(UTC).isoformat(timespec="seconds")))
 
 
 def get_status(module: str) -> dict:

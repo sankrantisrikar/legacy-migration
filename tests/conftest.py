@@ -1,6 +1,11 @@
+import os
+import tempfile
+
 import pytest
 
-from lma import recorder
+# Set before lma.api is imported: it opens its shadow log at import time.
+os.environ["LMA_STATE_DIR"] = tempfile.mkdtemp(prefix="lma-test-")
+from lma import recorder  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

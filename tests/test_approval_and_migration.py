@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 
-from lma import approvals, router
+from lma import approvals, switches
 from lma.__main__ import main
 
 
@@ -19,13 +19,13 @@ def test_migration_refuses_without_approved_spec(capsys):
     assert approvals.get_status("pricing")["status"] == "draft"
     assert main(["migrate", "pricing"]) == 2
     assert "REFUSED" in capsys.readouterr().out
-    assert router.load_switches() == {}
+    assert switches.load_switches() == {}
 
 
 def test_migration_refuses_a_rejected_spec():
     assert main(["reject", "pricing", "--by", "test-reviewer", "--note", "PRC-2 unclear"]) == 0
     assert main(["migrate", "pricing"]) == 2
-    assert router.load_switches() == {}
+    assert switches.load_switches() == {}
 
 
 def test_migration_proceeds_after_approval_and_records_who():
@@ -33,7 +33,7 @@ def test_migration_proceeds_after_approval_and_records_who():
     info = approvals.get_status("shipping")
     assert (info["status"], info["reviewer"]) == ("approved", "test-reviewer")
     assert main(["migrate", "shipping", "--mode", "shadow"]) == 0
-    assert router.load_switches() == {"shipping": "shadow"}
+    assert switches.load_switches() == {"shipping": "shadow"}
     assert approvals.get_status("pricing")["status"] == "draft"   # approval is per module
 
 
@@ -56,4 +56,4 @@ def test_rollback_needs_no_approval():
     main(["approve", "pricing", "--by", "test-reviewer"])
     main(["migrate", "pricing", "--mode", "modern"])
     assert main(["rollback", "pricing"]) == 0
-    assert router.load_switches() == {"pricing": "legacy"}
+    assert switches.load_switches() == {"pricing": "legacy"}

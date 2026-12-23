@@ -23,10 +23,11 @@ def test_golden_master_matches_for_migrated_modules(records):
         assert report.compared[module] + report.skipped[module] == len(records)
 
 
-@pytest.mark.parametrize("change", sorted(whatif.WRONG_CHANGES))
+@pytest.mark.parametrize("change", sorted(whatif.WRONG_RULES))
 def test_deliberate_wrong_change_is_caught(records, change):
-    module = whatif.WRONG_CHANGES[change][0]
-    report = harness.replay(records, whatif.impls_with(change))
+    module = whatif.WRONG_RULES[change].module
+    code = whatif.build_wrong(change)
+    report = harness.replay(records, code.impls, code.validate)
     assert not report.ok
     assert report.mismatched_ids(module)
     assert {m["module"] for m in report.mismatches} == {module}
@@ -35,7 +36,7 @@ def test_deliberate_wrong_change_is_caught(records, change):
 
 
 def test_fixing_the_tier_boundary_only_alters_orders_on_the_boundary(records):
-    report = harness.replay(records, whatif.impls_with("inclusive_tiers"))
+    report = harness.replay(records, whatif.build_wrong("inclusive_tiers").impls)
     assert report.mismatches
     for m in report.mismatches:
         assert any(line["qty"] in (10, 50) for line in m["input"]["lines"])

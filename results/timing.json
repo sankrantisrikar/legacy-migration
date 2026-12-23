@@ -1,0 +1,108 @@
+{
+ "environment": {
+  "date": "2026-12-23T18:38:06+00:00",
+  "commit": "2a3d8e6",
+  "uncommitted_code": true,
+  "chip": "Apple M4",
+  "cores": 10,
+  "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.5",
+  "load_average": [
+   3.41,
+   3.15,
+   3.4
+  ]
+ },
+ "router": [
+  {
+   "case": "legacy",
+   "requests_per_run": 597,
+   "runs": 5,
+   "p50_us": {
+    "median": 38.0,
+    "min": 37.1,
+    "max": 39.2
+   },
+   "p99_us": {
+    "median": 52.0,
+    "min": 50.5,
+    "max": 55.0
+   }
+  },
+  {
+   "case": "shadow",
+   "requests_per_run": 597,
+   "runs": 5,
+   "p50_us": {
+    "median": 82.2,
+    "min": 79.9,
+    "max": 92.2
+   },
+   "p99_us": {
+    "median": 125.5,
+    "min": 121.5,
+    "max": 135.3
+   }
+  },
+  {
+   "case": "modern",
+   "requests_per_run": 597,
+   "runs": 5,
+   "p50_us": {
+    "median": 32.3,
+    "min": 31.4,
+    "max": 32.7
+   },
+   "p99_us": {
+    "median": 38.7,
+    "min": 38.2,
+    "max": 43.3
+   }
+  },
+  {
+   "case": "shadow, new code 5 ms slower",
+   "requests_per_run": 597,
+   "runs": 5,
+   "p50_us": {
+    "median": 48.1,
+    "min": 47.6,
+    "max": 48.9
+   },
+   "p99_us": {
+    "median": 104.3,
+    "min": 85.3,
+    "max": 113.1
+   }
+  },
+  {
+   "case": "inline shadow (first version), new code 5 ms slower",
+   "requests_per_run": 597,
+   "runs": 5,
+   "p50_us": {
+    "median": 5662.0,
+    "min": 5517.2,
+    "max": 6018.6
+   },
+   "p99_us": {
+    "median": 6494.5,
+    "min": 6432.3,
+    "max": 6519.2
+   }
+  }
+ ],
+ "rollback_drills": {
+  "drills": 20,
+  "threads": 4,
+  "requests": 24000,
+  "served_by_modern": 12316,
+  "served_by_legacy": 11684,
+  "wrong_or_failed": 0,
+  "in_flight_during_rollback": 420,
+  "started_after_rollback": 11631,
+  "started_after_rollback_served_by_modern": 0,
+  "rollback_ms": {
+   "median": 1.045,
+   "max": 1.44
+  }
+ }
+}

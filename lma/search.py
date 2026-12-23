@@ -40,7 +40,7 @@ def search(query: str, top: int = 3) -> list[dict]:
     docs = [Counter(tokens(c["text"])) for c in chunks]
     df = Counter(t for d in docs for t in d)
     hits = []
-    for chunk, doc in zip(chunks, docs):
+    for chunk, doc in zip(chunks, docs, strict=True):
         norm = math.sqrt(sum(v * v for v in doc.values())) or 1.0
         score = sum(doc[t] / norm * math.log(1 + len(docs) / df[t])
                     for t in set(tokens(query)) if t in doc)
