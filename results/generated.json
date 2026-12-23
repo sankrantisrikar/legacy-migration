@@ -1,0 +1,53 @@
+{
+ "sets": [
+  {
+   "kind": "boundary",
+   "seed": 1,
+   "generated": 50000,
+   "rejected_by_both": 1453,
+   "compared": {
+    "validation": 50000,
+    "pricing": 48547,
+    "shipping": 48547
+   },
+   "mismatches": {
+    "validation": 0,
+    "pricing": 0,
+    "shipping": 0
+   },
+   "first_mismatches": [],
+   "edges_hit": {
+    "gross exactly 150.00": 2084,
+    "quantity exactly 10, 50 or 100": 14475,
+    "rejected by validation": 1453,
+    "subtotal before the fee exactly 25.00": 198,
+    "weight exactly 30 kg": 349,
+    "weight within float error of a whole kilogram": 4971
+   }
+  },
+  {
+   "kind": "plain",
+   "seed": 1,
+   "generated": 50000,
+   "rejected_by_both": 0,
+   "compared": {
+    "validation": 50000,
+    "pricing": 50000,
+    "shipping": 50000
+   },
+   "mismatches": {
+    "validation": 0,
+    "pricing": 0,
+    "shipping": 0
+   },
+   "first_mismatches": [],
+   "edges_hit": {
+    "gross exactly 150.00": 0,
+    "quantity exactly 10, 50 or 100": 2828,
+    "subtotal before the fee exactly 25.00": 0,
+    "weight exactly 30 kg": 2,
+    "weight within float error of a whole kilogram": 1011
+   }
+  }
+ ]
+}

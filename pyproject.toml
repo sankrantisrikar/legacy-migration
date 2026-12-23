@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+# Old on purpose, and never edited: it is the thing being migrated.
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -23,11 +23,11 @@ Targets for the project, with what this build can and cannot show.
 
 | Metric | Target | Status in this build |
 | --- | --- | --- |
-| Golden-master mismatches for a module before cut-over | 0 | Measured: 0 of 597 for pricing, 0 of 597 for shipping |
+| Golden-master mismatches for a module before cut-over | 0 | Measured: 0 of 597 for pricing, 0 of 597 for shipping. See `docs/benchmarks.md` for generated orders |
 | Modules with an approved spec before migration | 100% of migrated modules | Enforced by the `migrate` command and by a test |
-| Shadow-mode differences before cut-over | 0 over an agreed period | Not yet run: there is no production traffic |
+| Shadow-mode differences before cut-over | 0 over an agreed period | Not measured: there is no production traffic |
 | Time to roll a module back | One command | `python -m lma rollback <module>`, tested |
-| Behavior changes shipped without sign-off | 0 | Enforced by CI replay. CI itself is not yet run |
+| Behavior changes shipped without sign-off | 0 | Enforced by the replay in CI |
 
 ## Assumptions
 

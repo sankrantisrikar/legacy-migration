@@ -1,0 +1,223 @@
+{
+ "recorded": 600,
+ "compared": {
+  "validation": 600,
+  "pricing": 597,
+  "shipping": 597
+ },
+ "matches": {
+  "validation": 600,
+  "pricing": 597,
+  "shipping": 597
+ },
+ "rejected_by_both": [
+  {
+   "id": "ORD-00041",
+   "reasons": [
+    "VAL-1: the order has no lines"
+   ]
+  },
+  {
+   "id": "ORD-00042",
+   "reasons": [
+    "VAL-2: line 1 has quantity 0"
+   ]
+  },
+  {
+   "id": "ORD-00043",
+   "reasons": [
+    "VAL-2: line 2 has quantity -1"
+   ]
+  }
+ ],
+ "legacy_drift": 0,
+ "wrong_rules": [
+  {
+   "name": "inclusive_tiers",
+   "rule": "PRC-1",
+   "title": "Make the 10 and 50 unit tiers inclusive",
+   "module": "pricing",
+   "orders_changed": 52,
+   "caught": true,
+   "explained_as": {
+    "PRC-1": 52
+   }
+  },
+  {
+   "name": "stack_promo",
+   "rule": "PRC-2",
+   "title": "Add the promo on top of the volume discount",
+   "module": "pricing",
+   "orders_changed": 167,
+   "caught": true,
+   "explained_as": {
+    "PRC-2": 167
+   }
+  },
+  {
+   "name": "ignore_promo_case",
+   "rule": "PRC-3",
+   "title": "Accept promo codes in any letter case",
+   "module": "pricing",
+   "orders_changed": 46,
+   "caught": true,
+   "explained_as": {
+    "PRC-3": 46
+   }
+  },
+  {
+   "name": "round_once",
+   "rule": "PRC-4",
+   "title": "Round once at the end, not on each line",
+   "module": "pricing",
+   "orders_changed": 486,
+   "caught": true,
+   "explained_as": {
+    "PRC-4": 486
+   }
+  },
+  {
+   "name": "round_loyalty",
+   "rule": "PRC-5",
+   "title": "Round the loyalty discount to the nearest cent",
+   "module": "pricing",
+   "orders_changed": 103,
+   "caught": true,
+   "explained_as": {
+    "PRC-5": 103
+   }
+  },
+  {
+   "name": "island_fee",
+   "rule": "PRC-6",
+   "title": "Charge the small order fee in every region",
+   "module": "pricing",
+   "orders_changed": 26,
+   "caught": true,
+   "explained_as": {
+    "PRC-6": 26
+   }
+  },
+  {
+   "name": "exact_half_cents",
+   "rule": "PRC-7",
+   "title": "Round half cents up exactly",
+   "module": "pricing",
+   "orders_changed": 36,
+   "caught": true,
+   "explained_as": {
+    "PRC-7": 36
+   }
+  },
+  {
+   "name": "round_gross_per_line",
+   "rule": "PRC-8",
+   "title": "Round gross on each line",
+   "module": "pricing",
+   "orders_changed": 16,
+   "caught": true,
+   "explained_as": {
+    "PRC-8": 16
+   }
+  },
+  {
+   "name": "unknown_is_express",
+   "rule": "SHP-1",
+   "title": "Treat unknown methods as express",
+   "module": "shipping",
+   "orders_changed": 96,
+   "caught": true,
+   "explained_as": {
+    "SHP-1": 96
+   }
+  },
+  {
+   "name": "express_everywhere",
+   "rule": "SHP-2",
+   "title": "Offer express in the north",
+   "module": "shipping",
+   "orders_changed": 16,
+   "caught": true,
+   "explained_as": {
+    "SHP-2": 16
+   }
+  },
+  {
+   "name": "free_ship_on_subtotal",
+   "rule": "SHP-3",
+   "title": "Decide free shipping after discounts",
+   "module": "shipping",
+   "orders_changed": 8,
+   "caught": true,
+   "explained_as": {
+    "SHP-3": 8
+   }
+  },
+  {
+   "name": "bill_exact_kg",
+   "rule": "SHP-4",
+   "title": "Bill whole kilograms without the extra one",
+   "module": "shipping",
+   "orders_changed": 478,
+   "caught": true,
+   "explained_as": {
+    "SHP-4": 478
+   }
+  },
+  {
+   "name": "heavy_express",
+   "rule": "SHP-5",
+   "title": "Apply the express multiplier to heavy orders",
+   "module": "shipping",
+   "orders_changed": 51,
+   "caught": true,
+   "explained_as": {
+    "SHP-5": 51
+   }
+  },
+  {
+   "name": "no_heavy_surcharge",
+   "rule": "SHP-6",
+   "title": "Skip the island surcharge on heavy orders",
+   "module": "shipping",
+   "orders_changed": 32,
+   "caught": true,
+   "explained_as": {
+    "SHP-6": 32
+   }
+  },
+  {
+   "name": "exact_weight",
+   "rule": "SHP-7",
+   "title": "Clean up the float weight before billing",
+   "module": "shipping",
+   "orders_changed": 12,
+   "caught": true,
+   "explained_as": {
+    "SHP-7": 12
+   }
+  },
+  {
+   "name": "accept_empty",
+   "rule": "VAL-1",
+   "title": "Accept an order with no lines",
+   "module": "validation",
+   "orders_changed": 1,
+   "caught": true,
+   "explained_as": {
+    "VAL-1": 1
+   }
+  },
+  {
+   "name": "accept_zero_qty",
+   "rule": "VAL-2",
+   "title": "Reject only negative quantities",
+   "module": "validation",
+   "orders_changed": 1,
+   "caught": true,
+   "explained_as": {
+    "VAL-2": 1
+   }
+  }
+ ]
+}

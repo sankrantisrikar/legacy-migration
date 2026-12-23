@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="console-mode" content="replay">
+  <title>Legacy Migration: old and new order code, compared</title>
+  <meta name="description" content="Replays recorded orders through old and new code, shows the first different line and the rule behind it, and refuses a cutover while anything differs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='7' height='16' fill='%23526070'/%3E%3Crect x='9' width='7' height='16' fill='%23135563'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p class="replay-notice" id="replay-notice" hidden></p>
+
+  <header class="top">
+    <div>
+      <h1>Legacy Migration</h1>
+      <p>Every recorded order runs through the old and the new code. One different answer keeps the cutover locked.</p>
+    </div>
+    <p class="scope">Synthetic orders. Simulated cutover.</p>
+  </header>
+
+  <section class="guide" id="guide" aria-label="Guided demo">
+    <div aria-live="polite">
+      <p class="count" id="guide-count"></p>
+      <h2 id="guide-title">Loading</h2>
+      <p id="guide-text">Reading the recorded orders.</p>
+    </div>
+    <button class="primary" id="guide-next" type="button" disabled>Loading</button>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <main>
+    <div class="wide">
+      <section class="panel" id="run-panel" aria-labelledby="run-heading">
+        <div class="bar">
+          <h2 id="run-heading">Replay of <span id="order-count">the</span> recorded orders</h2>
+          <button type="button" id="run">Run the replay</button>
+        </div>
+        <canvas id="strip" role="img" aria-label="No replay yet"></canvas>
+        <p id="tally" role="status">Nothing compared yet. Run the replay to test the new code.</p>
+        <ul class="legend">
+          <li><i class="key same"></i>Same answer</li>
+          <li><i class="key different"></i>Different answer</li>
+          <li><i class="key rejected"></i>Rejected by both</li>
+        </ul>
+      </section>
+
+      <section class="panel" id="order-panel" aria-labelledby="order-heading" tabindex="-1">
+        <div class="bar">
+          <h2 id="order-heading">One order, line by line</h2>
+          <div class="pager" id="pager" hidden>
+            <button type="button" id="previous" aria-label="Previous different order">&larr;</button>
+            <span id="position"></span>
+            <button type="button" id="next" aria-label="Next different order">&rarr;</button>
+          </div>
+        </div>
+        <div id="order-body"><p class="empty">The old and new output of one order appears here after a replay.</p></div>
+        <form id="open-order" class="inline">
+          <label for="order-number">Open order number</label>
+          <input id="order-number" type="number" min="1" max="600" required>
+          <button type="submit">Open</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="panel" id="code-panel" aria-labelledby="code-heading">
+        <h2 id="code-heading">New code under test</h2>
+        <label for="change">Rule set</label>
+        <select id="change"><option value="">Correct rules</option></select>
+        <div id="code-diff"></div>
+      </section>
+
+      <section class="panel" id="group-panel" aria-labelledby="group-heading">
+        <h2 id="group-heading">Mismatches by rule</h2>
+        <div id="groups"><p class="empty">Run the replay to see them.</p></div>
+      </section>
+
+      <section class="panel" id="cutover-panel" aria-labelledby="cutover-heading">
+        <h2 id="cutover-heading">Cutover (simulated)</h2>
+        <div class="tabs" role="group" aria-label="Module">
+          <button type="button" data-module="pricing" aria-pressed="true">Pricing</button>
+          <button type="button" data-module="shipping" aria-pressed="false">Shipping</button>
+        </div>
+        <ul class="checks" id="checks"></ul>
+        <form id="approve" class="inline">
+          <label for="reviewer">Reviewer name</label>
+          <input id="reviewer" maxlength="60" required autocomplete="off">
+          <button type="submit">Record approval</button>
+        </form>
+        <p class="route" id="route"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="cutover">Cut over</button>
+          <button type="button" id="drill" hidden>Roll back during traffic</button>
+        </div>
+        <button type="button" class="link" id="ask-anyway" hidden>Ask the server anyway</button>
+        <div id="decision" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer><p id="evidence"></p></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

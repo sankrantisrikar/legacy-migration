@@ -1,0 +1,96 @@
+{
+ "mutants": 112,
+ "control": "clean on every set",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "sets": [
+  {
+   "set": "recording",
+   "orders": 600,
+   "caught": [
+    106
+   ]
+  },
+  {
+   "set": "plain",
+   "orders": 600,
+   "caught": [
+    95,
+    96,
+    96,
+    98,
+    98
+   ]
+  },
+  {
+   "set": "plain",
+   "orders": 5000,
+   "caught": [
+    100,
+    100,
+    99,
+    100,
+    98
+   ]
+  },
+  {
+   "set": "boundary",
+   "orders": 600,
+   "caught": [
+    106,
+    106,
+    106,
+    106,
+    106
+   ]
+  },
+  {
+   "set": "boundary",
+   "orders": 5000,
+   "caught": [
+    106,
+    106,
+    106,
+    106,
+    106
+   ]
+  }
+ ],
+ "caught_by_generated_but_not_by_the_recording": [],
+ "recording_vs_plain_5000_seed_1": {
+  "only_recording": 6,
+  "only_plain": 0,
+  "paired_p": 0.0312
+ },
+ "survivors": [
+  {
+   "mutant": "pricing.py:39: rate + promos[promo]  ->  rate - promos[promo]",
+   "why": "unreachable: rules never stack a promo with a volume discount (PRC-2)"
+  },
+  {
+   "mutant": "pricing.py:46: ''  ->  'X'",
+   "why": "no effect: 'X' is not a promo code either"
+  },
+  {
+   "mutant": "validation.py:11: 'VAL-1: the order has no lines'  ->  'VAL-1: the order has no linesX'",
+   "why": "reason text: legacy records no reason to compare with. A unit test checks the wording"
+  },
+  {
+   "mutant": "validation.py:12: 1  ->  2",
+   "why": "line number in the reason text. A unit test checks it"
+  },
+  {
+   "mutant": "validation.py:14: 'VAL-2: line '  ->  'VAL-2: line X'",
+   "why": "reason text: legacy records no reason to compare with. A unit test checks the wording"
+  },
+  {
+   "mutant": "validation.py:14: ' has quantity '  ->  ' has quantity X'",
+   "why": "reason text: legacy records no reason to compare with. A unit test checks the wording"
+  }
+ ]
+}

@@ -8,15 +8,16 @@ class Line(BaseModel):
     sku: str
     qty: int
     price: float
-    weight: float = 0.0
+    weight: float
 
 
 class Order(BaseModel):
     id: str
-    region: str
-    cust_type: str = "STD"
+    # The legacy app accepts null here and treats it as "no special case".
+    region: str | None
+    cust_type: str | None = "STD"
     promo: str | None = None
-    ship: str = "STD"
+    ship: str | None = "STD"
     lines: list[Line]
     events: list[str] = []
 

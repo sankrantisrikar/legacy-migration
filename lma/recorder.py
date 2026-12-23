@@ -6,17 +6,19 @@ import json
 from pathlib import Path
 
 from legacy import ordmgr
+from lma.adapters import LEGACY_LOCK
 
 GOLDEN_PATH = Path(__file__).resolve().parent.parent / "data" / "golden_master.jsonl"
 
 
 def run_legacy(orders: list[dict]) -> list[dict]:
     """Replay orders in sequence through a freshly initialised legacy app."""
-    ordmgr.init_all()
     records = []
-    for order in orders:
-        output = copy.deepcopy(ordmgr.process_order(copy.deepcopy(order)))
-        records.append({"input": order, "output": output})
+    with LEGACY_LOCK:
+        ordmgr.init_all()
+        for order in orders:
+            output = copy.deepcopy(ordmgr.process_order(copy.deepcopy(order)))
+            records.append({"input": order, "output": output})
     return records
 
 
